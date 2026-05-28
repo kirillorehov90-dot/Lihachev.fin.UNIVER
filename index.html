@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Карта рисков PRO | Таймер 5 мин + групповая игра</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2ff 0%, #d9e4ff 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.96);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25), 0 2px 8px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0b2b3f 0%, #154f6b 100%);
+            padding: 24px 32px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin: 0;
+        }
+
+        h1 small {
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(4px);
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-weight: 500;
+        }
+
+        .sub {
+            background: rgba(255,255,255,0.12);
+            border-radius: 32px;
+            padding: 14px 22px;
+            margin-top: 18px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-left: 4px solid #ffcd7e;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 16px 28px;
+            background: #f9fbfe;
+            border-bottom: 1px solid #e4e9f2;
+        }
+
+        .timer-badge {
+            background: #1e2a3a;
+            color: #f0f9ff;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 6px rgba(0,0,0,0.05);
+            letter-spacing: 1px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #1e5a7d;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 44px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button:hover {
+            background: #0f4562;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+        }
+
+        .reset-btn {
+            background: #475569;
+        }
+
+        .reset-btn:hover {
+            background: #334155;
+        }
+
+        .start-timer-btn {
+            background: #2b7a3e;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .start-timer-btn:hover {
+            background: #1f5e2f;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 0 16px 20px 16px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .risk-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 12px;
+            min-width: 660px;
+        }
+
+        .risk-table th {
+            background: #f0f4fa;
+            padding: 18px 14px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #1e4663;
+            border-radius: 20px 20px 12px 12px;
+            position: sticky;
+            top: 0;
+        }
+
+        .risk-table td {
+            background: white;
+            padding: 18px 14px;
+            border-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0,0,0,0.05);
+            vertical-align: middle;
+        }
+
+        .violation-cell {
+            font-weight: 700;
+            color: #0f2b3b;
+            font-size: 0.95rem;
+            border-left: 4px solid #facc15;
+            border-radius: 24px 0 0 24px;
+        }
+
+        .org-cell {
+            background: #fefce8;
+            font-weight: 500;
+            color: #7c5e10;
+            font-size: 0.85rem;
+        }
+
+        .risk-buttons {
+            display: flex;
+            gap: 14px;
+            justify-content: flex-start;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .risk-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 60px;
+            font-size: 1.7rem;
+            font-weight: bold;
+            background: #ffffff;
+            border: 2px solid #cfdfed;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 0;
+        }
+
+        .risk-btn:active {
+            transform: scale(0.92);
+        }
+
+        .risk-btn.disabled-btn, .risk-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            filter: grayscale(0.1);
+            transform: none;
+        }
+
+        .risk-btn.selected-red {
+            background: #ffebee;
+            border-color: #d32f2f;
+            box-shadow: 0 0 0 3px #ffcdd2;
+        }
+
+        .risk-btn.selected-yellow {
+            background: #fff8e1;
+            border-color: #f9a825;
+            box-shadow: 0 0 0 3px #ffecb3;
+        }
+
+        .risk-btn.selected-green {
+            background: #e8f5e9;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px #c8e6c9;
+        }
+
+        .status-icon {
+            margin-left: 12px;
+            font-size: 1rem;
+            display: inline-block;
+        }
+
+        .score-area {
+            margin: 24px 24px 28px 24px;
+            background: linear-gradient(115deg, #eef6ff 0%, #e2eaff 100%);
+            border-radius: 36px;
+            padding: 24px 24px;
+            text-align: center;
+        }
+
+        .score-big {
+            font-size: 3.5rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, #1e3a8a, #2c5f8a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 12px 0;
+        }
+
+        .feedback {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 18px;
+            text-align: left;
+            font-size: 0.85rem;
+            max-height: 380px;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .feedback-item {
+            margin-bottom: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        .feedback-item strong {
+            display: block;
+            color: #0c4a6e;
+            margin-bottom: 6px;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 18px 24px 24px;
+            color: #5b6e8c;
+            border-top: 1px solid #e9edf4;
+            background: #fbfdff;
+        }
+
+        .warning-timer {
+            color: #f97316;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 12px; }
+            .hero { padding: 20px; }
+            h1 { font-size: 1.5rem; }
+            .toolbar { padding: 12px 18px; }
+            .timer-badge { padding: 6px 16px; font-size: 1.1rem; }
+            button { padding: 8px 18px; font-size: 0.8rem; }
+            .risk-btn { width: 48px; height: 48px; font-size: 1.5rem; }
+            .risk-table td, .risk-table th { padding: 12px 8px; }
+            .score-big { font-size: 2.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            .risk-btn { width: 44px; height: 44px; font-size: 1.4rem; }
+            .risk-buttons { gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>
+            📊 Карта рисков: Оцени опасность
+            <small>групповая игра • таймер 5 мин</small>
+        </h1>
+        <div class="sub">
+            🎯 Задание: для каждого нарушения выберите категорию риска — 🔴 высокий, 🟡 средний, 🟢 низкий.<br>
+            ⏳ Нажмите «▶️ Старт таймера», чтобы начать сессию. После истечения времени выбор будет заблокирован и результаты зафиксируются.
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="timer-badge" id="timerDisplay">⏱️ 05:00</div>
+        <div class="btn-group">
+            <button id="startTimerBtn" class="start-timer-btn">▶️ СТАРТ ТЕСТА (5 мин)</button>
+            <button id="checkBtn">✅ ПРОВЕРИТЬ</button>
+            <button id="resetBtn" class="reset-btn">⟳ СБРОСИТЬ ВСЁ</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <div id="gameTable"></div>
+    </div>
+
+    <div class="score-area">
+        <div><strong>🏅 Результат группы</strong></div>
+        <div class="score-big" id="scoreDisplay">0 / 0</div>
+        <div id="detailedFeedback" class="feedback">✨ Выберите риски для всех нарушений и нажмите «Проверить» или запустите таймер.</div>
+    </div>
+    <footer>
+        * 🔴 = остановка деятельности, угроза жизни; 🟡 = штраф 50–300 тыс.; 🟢 = предупреждение или штраф до 10 тыс.<br>
+        ⏲️ Реальный таймер: 5 минут на выполнение. По истечении времени ответы автоматически проверяются.
+    </footer>
+</div>
+
+<script>
+    // ---------- БАЗА ДАННЫХ НАРУШЕНИЙ ----------
+    const violations = [
+        { text: "❌ Отсутствие аптечки в офисе (охрана труда)", org: "ГИТ (Трудовая инспекция)", correctRisk: "yellow" },
+        { text: "⚕️ Просроченная лицензия на медицинскую деятельность", org: "Роспотребнадзор", correctRisk: "red" },
+        { text: "🔥 Нет журнала инструктажа по пожарной безопасности", org: "МЧС", correctRisk: "red" },
+        { text: "🌲 Выброс строймусора в лесополосе (незаконная свалка)", org: "Росприроднадзор", correctRisk: "yellow" },
+        { text: "💼 Серая зарплата, сотрудник не оформлен", org: "ГИТ (Трудовая инспекция)", correctRisk: "red" },
+        { text: "🍔 Продажа просроченных продуктов в магазине", org: "Роспотребнадзор", correctRisk: "red" },
+        { text: "🐄 Нарушение ветеринарных правил на ферме (угроза эпидемии)", org: "Россельхознадзор", correctRisk: "red" },
+        { text: "🚛 Допуск водителя без медосмотра и тахографа", org: "Ространснадзор", correctRisk: "yellow" },
+        { text: "📱 Утечка персональных данных клиентов без уведомления", org: "Роскомнадзор", correctRisk: "red" },
+        { text: "🏗️ Строительство без разрешения в охранной зоне ЛЭП", org: "Ростехнадзор", correctRisk: "red" },
+        { text: "🍷 Продажа алкоголя несовершеннолетнему", org: "Росалкогольрегулирование + Полиция", correctRisk: "red" },
+        { text: "📄 Неисполнение предписания прокуратуры", org: "Прокуратура (надзор)", correctRisk: "yellow" },
+        { text: "🧹 Отсутствие контейнеров для раздельного сбора (в регионе, где это обязательно)", org: "Росприроднадзор / Жилищный надзор", correctRisk: "green" },
+        { text: "📚 Школа не проводит антитеррористическую защиту", org: "МЧС / Прокуратура", correctRisk: "red" }
+    ];
+
+    // Состояния
+    let selectedRisks = new Array(violations.length).fill("");
+    let checked = false;
+    let timeLeft = 300;          // 5 минут в секундах
+    let timerInterval = null;
+    let isTimerRunning = false;
+    let timerExpiredFlag = false; // Блокировка выбора после таймера
+
+    // DOM элементы
+    const timerDisplaySpan = document.getElementById("timerDisplay");
+    const startBtn = document.getElementById("startTimerBtn");
+    const checkBtn = document.getElementById("checkBtn");
+    const resetAllBtn = document.getElementById("resetBtn");
+
+    // Вспомогательные функции
+    function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+        if (timerDisplaySpan) {
+            timerDisplaySpan.innerHTML = `⏱️ ${formatTime(timeLeft)}`;
+            if (timeLeft <= 10 && timeLeft > 0 && isTimerRunning) {
+                timerDisplaySpan.classList.add("warning-timer");
+            } else {
+                timerDisplaySpan.classList.remove("warning-timer");
+            }
+        }
+    }
+
+    // Остановка таймера и снятие блокировки интервала
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        isTimerRunning = false;
+    }
+
+    // Вызывается, когда время истекло
+    function onTimerExpired() {
+        if (timerExpiredFlag) return;
+        stopTimer();
+        isTimerRunning = false;
+        timerExpiredFlag = true;
+        // Автоматическая фиксация результата: проверяем все выбранные, невыбранные остаются пустыми (будут ошибками)
+        checked = true;
+        // Перерисовываем таблицу, чтобы показать правильные/неправильные ответы
+        renderTable();    // отобразит статусы
+        updateScoreDisplay();
+        // Доп. уведомление
+        const feedbackDiv = document.getElementById("detailedFeedback");
+        feedbackDiv.innerHTML = `<div style="background:#ffe6e0; padding:14px; border-radius:28px; text-align:center; font-weight:bold;">⏰ ВРЕМЯ ВЫШЛО! Результат зафиксирован. Изменение ответов заблокировано.</div>` + (document.getElementById("detailedFeedback").innerHTML || "");
+        // Небольшой алерт для ясности
+        alert("⏰ Таймер завершён! Ответы автоматически проверены. Выбор больше недоступен. Нажмите «Сбросить всё», чтобы начать новую игру.");
+    }
+
+    // Запуск таймера (сброс предыдущего, сброс состояния ответов и проверки)
+    function startNewTimerSession() {
+        // 1. Останавливаем старый таймер
+        stopTimer();
+        // 2. Сбрасываем флаги
+        timerExpiredFlag = false;
+        // 3. Сбрасываем ответы и состояние проверки (новая сессия!)
+        selectedRisks.fill("");
+        checked = false;
+        // 4. Устанавливаем время 5 минут
+        timeLeft = 300;
+        updateTimerUI();
+        // 5. Запускаем отсчёт
+        isTimerRunning = true;
+        timerInterval = setInterval(() => {
+            if (!isTimerRunning) return;
+            if (timeLeft <= 1) {
+                // Время вышло
+                timeLeft = 0;
+                updateTimerUI();
+                onTimerExpired();
+                stopTimer();
+                renderTable(); // финальная блокировка
+            } else {
+                timeLeft--;
+                updateTimerUI();
+            }
+        }, 1000);
+        
+        // Перерисовываем таблицу (сброшенные ответы)
+        renderTable();
+        updateScoreDisplay();
+        // Сообщение о старте
+        const feedbackDiv = document.getElementById("detailedFeedback");
+        feedbackDiv.innerHTML = `⏳ Таймер запущен! У вас 5 минут. Выберите категории риска и нажмите «Проверить» досрочно. По истечении времени ответы автоматически зафиксируются.`;
+    }
+
+    // Обычный сброс (без запуска таймера)
+    function fullReset(keepTimerStopped = true) {
+        stopTimer();
+        isTimerRunning = false;
+        timerExpiredFlag = false;
+        timeLeft = 300;
+        updateTimerUI();
+        selectedRisks.fill("");
+        checked = false;
+        renderTable();
+        updateScoreDisplay();
+        document.getElementById("detailedFeedback").innerHTML = "✨ Сессия сброшена. Нажмите «Старт теста», чтобы начать игру с таймером, или заполняйте риски вручную.";
+    }
+
+    // Проверка ответов (ручная)
+    function manualCheck() {
+        if (timerExpiredFlag) {
+            alert("⛔ Время вышло! Выбор заблокирован. Нажмите «Сбросить всё» для новой игры.");
+            return;
+        }
+        const allSelected = selectedRisks.every(risk => risk !== "");
+        if (!allSelected) {
+            alert("⚠️ Не все категории риска выбраны! Отметьте 🔴 🟡 🟢 для каждого нарушения.");
+            return;
+        }
+        checked = true;
+        updateScoreDisplay();
+        renderTable();  // покажет ✅❌
+        // Если таймер запущен, не останавливаем его — можно продолжать смотреть на результаты, но таймер идёт
+    }
+
+    // Подсчёт правильных ответов
+    function calculateScore() {
+        let correct = 0;
+        violations.forEach((v, i) => {
+            if (selectedRisks[i] === v.correctRisk) correct++;
+        });
+        return correct;
+    }
+
+    function riskName(r) {
+        if (r === 'red') return '🔴 высокий';
+        if (r === 'yellow') return '🟡 средний';
+        if (r === 'green') return '🟢 низкий';
+        return '❌ не выбран';
+    }
+
+    function getDetailedFeedback() {
+        let details = [];
+        violations.forEach((v, i) => {
+            const userRisk = selectedRisks[i] || "";
+            const correctRisk = v.correctRisk;
+            const isCorrect = (userRisk === correctRisk);
+            let userRiskDisplay = userRisk ? riskName(userRisk) : "❌ не выбран";
+            let statusLabel = isCorrect ? "✅ верно" : "❌ ошибка";
+            details.push(`
+                <div class="feedback-item">
+                    <strong>📌 ${v.text}</strong>
+                    <div style="margin-top: 4px; font-size:0.85rem;">🏛️ Орган: ${v.org}</div>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 6px;">
+                        <span>🎲 Ваш выбор: ${userRiskDisplay}</span>
+                        <span>📖 Правильный: ${riskName(correctRisk)}</span>
+                        <span>${statusLabel}</span>
+                    </div>
+                </div>
+            `);
+        });
+        return details.join('');
+    }
+
+    function updateScoreDisplay() {
+        if (!checked) {
+            document.getElementById("scoreDisplay").innerHTML = "❓ / " + violations.length;
+            if (!timerExpiredFlag) {
+                // Если таймер не истёк, стандартное сообщение
+                if (document.getElementById("detailedFeedback").innerHTML.indexOf("Таймер запущен") === -1 && document.getElementById("detailedFeedback").innerHTML.indexOf("Сессия сброшена") === -1 && document.getElementById("detailedFeedback").innerHTML.indexOf("не выбраны") === -1) {
+                    // оставляем без изменений, если не было авто-сообщений
+                } else {
+                    // ничего не перезаписываем агрессивно
+                }
+            }
+            return;
+        }
+        const correct = calculateScore();
+        const percent = Math.round((correct / violations.length) * 100);
+        document.getElementById("scoreDisplay").innerHTML = `${correct} / ${violations.length}`;
+        let feedbackHtml = `
+            <div style="font-weight: 700; margin-bottom: 16px;">📋 Разбор по каждому пункту:</div>
+            <div style="max-height: 320px; overflow-y: auto; padding-right: 8px;">${getDetailedFeedback()}</div>
+            <div style="margin-top: 22px; background: rgba(30,58,138,0.08); border-radius: 40px; padding: 14px; text-align: center; font-weight: 600;">
+                🎯 Группа справилась на ${percent}% ${correct === violations.length ? '🔥 Идеально!' : 'Обсудите ошибки.'}
+            </div>`;
+        document.getElementById("detailedFeedback").innerHTML = feedbackHtml;
+    }
+
+    // Рендер таблицы с учётом блокировки (timerExpiredFlag)
+    function renderTable() {
+        const container = document.getElementById("gameTable");
+        let html = `<table class="risk-table"><thead><tr><th>Нарушение</th><th>Надзорный орган</th><th>Категория риска</th></tr></thead><tbody>`;
+        
+        violations.forEach((v, idx) => {
+            const currentRisk = selectedRisks[idx] || "";
+            let riskCheckIcon = "";
+            if (checked) {
+                const isCorrect = (currentRisk === v.correctRisk);
+                riskCheckIcon = isCorrect ? 
+                    '<span class="status-icon" style="color:#2e7d32;">✅</span>' : 
+                    '<span class="status-icon" style="color:#c62828;">❌</span>';
+            }
+            // disabled если таймер истёк (timerExpiredFlag === true)
+            const disabledAttr = timerExpiredFlag ? 'disabled' : '';
+            const disabledClass = timerExpiredFlag ? 'disabled-btn' : '';
+            
+            html += `<tr>
+                <td class="violation-cell">${v.text}</td>
+                <td class="org-cell">🏢 ${v.org}</td>
+                <td style="background:#ffffff; border-radius:24px;">
+                    <div class="risk-buttons">
+                        <button class="risk-btn ${currentRisk === 'red' ? 'selected-red' : ''} ${disabledClass}" data-risk="red" data-idx="${idx}" ${disabledAttr}>🔴</button>
+                        <button class="risk-btn ${currentRisk === 'yellow' ? 'selected-yellow' : ''} ${disabledClass}" data-risk="yellow" data-idx="${idx}" ${disabledAttr}>🟡</button>
+                        <button class="risk-btn ${currentRisk === 'green' ? 'selected-green' : ''} ${disabledClass}" data-risk="green" data-idx="${idx}" ${disabledAttr}>🟢</button>
+                    </div>
+                    <span style="margin-left: 6px;">${riskCheckIcon}</span>
+                    ${(!checked && currentRisk && !timerExpiredFlag) ? `<span style="font-size:0.7rem; color:#2c7a4d;">✓</span>` : ''}
+                </td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+        
+        // Добавляем обработчики, только если таймер не истёк
+        if (!timerExpiredFlag) {
+            document.querySelectorAll('.risk-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    if (timerExpiredFlag) return;
+                    const idx = parseInt(btn.dataset.idx);
+                    const riskVal = btn.dataset.risk;
+                    if (selectedRisks[idx] === riskVal) {
+                        // Можно оставить без изменений, но переключение на тот же самый - ничего не делаем.
+                        // Однако UX позволяет сменить на другой.
+                    }
+                    selectedRisks[idx] = riskVal;
+                    checked = false;   // после изменения ответа проверка устаревает
+                    updateScoreDisplay();
+                    renderTable();
+                });
+            });
+        }
+    }
+    
+    // Инициализация и обработчики
+    function init() {
+        renderTable();
+        updateScoreDisplay();
+        startBtn.addEventListener("click", () => {
+            if (timerExpiredFlag) {
+                if (confirm("Время уже истекло. Сбросить всё и начать новую игру с таймером?")) {
+                    fullReset(true);
+                    startNewTimerSession();
+                }
+            } else {
+                // Если таймер уже запущен, предложим перезапустить сессию
+                if (isTimerRunning) {
+                    if (confirm("Таймер уже идёт. Перезапустить игру и обнулить ответы?")) {
+                        fullReset(true);
+                        startNewTimerSession();
+                    }
+                } else {
+                    // Таймер не запущен: сбросим всё и запустим
+                    fullReset(true);
+                    startNewTimerSession();
+                }
+            }
+        });
+        checkBtn.addEventListener("click", manualCheck);
+        resetAllBtn.addEventListener("click", () => {
+            if (isTimerRunning) {
+                stopTimer();
+            }
+            fullReset(true);
+        });
+    }
+    
+    init();
+</script>
+</body>
+</html>
